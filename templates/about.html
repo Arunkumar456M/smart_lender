@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Underwriting Model — Smart Lender{% endblock %}
+{% block content %}
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">System architecture</span>
+      <h2>How Smart Lender is built</h2>
+      <p>A structured machine-learning lifecycle — from data collection through deployment — organized into five epics.</p>
+    </div>
+
+    <div class="epic-list">
+      <details class="epic-item" open>
+        <summary>Epic 1 &middot; Data Collection and Architecture Design</summary>
+        <ol>
+          <li>Download the required dataset from the provided source and store it in the project directory.</li>
+          <li>Define the application architecture, including data flow, machine-learning workflow, and deployment structure.</li>
+        </ol>
+      </details>
+      <details class="epic-item">
+        <summary>Epic 2 &middot; Visualizing and Analyzing the Data</summary>
+        <ol>
+          <li>Import and read the dataset using Pandas.</li>
+          <li>Univariate analysis of individual feature distributions.</li>
+          <li>Bivariate analysis of relationships between two variables.</li>
+          <li>Multivariate analysis to uncover patterns across multiple features.</li>
+        </ol>
+      </details>
+      <details class="epic-item">
+        <summary>Epic 3 &middot; Data Pre-Processing</summary>
+        <ol>
+          <li>Check for missing values, duplicates, and inconsistencies, and handle them.</li>
+          <li>Balance the dataset with SMOTE to fairly represent both target classes.</li>
+          <li>Scale and normalize numerical features.</li>
+          <li>Split the dataset into training and testing sets.</li>
+        </ol>
+      </details>
+      <details class="epic-item">
+        <summary>Epic 4 &middot; Model Building</summary>
+        <ol>
+          <li>Train and evaluate a Decision Tree model.</li>
+          <li>Build and test a Random Forest model.</li>
+          <li>Implement a K-Nearest Neighbors model.</li>
+          <li>Train an XGBoost model and compare it with the others.</li>
+          <li>Evaluate all models and save the best-performing one for deployment.</li>
+        </ol>
+      </details>
+      <details class="epic-item">
+        <summary>Epic 5 &middot; Application Building</summary>
+        <ol>
+          <li>Design HTML pages for a user-friendly interface.</li>
+          <li>Build the Flask application and integrate the trained model.</li>
+          <li>Run, test, and validate the application end to end.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Evaluation notes</span>
+      <h2>Model comparison &amp; diagnostics</h2>
+    </div>
+    <div class="model-grid" style="margin-bottom:34px;">
+      {% for name, m in metadata.results.items() %}
+      <div class="model-tile {% if name == metadata.best_model_name %}active{% endif %}">
+        <div class="m-name">{{ name }}</div>
+        <div class="m-badge">{% if name == metadata.best_model_name %}Deployed{% else %}Benchmarked{% endif %}</div>
+        <div class="m-acc">{{ m.test_accuracy }}%</div>
+        <div class="m-sub">precision {{ m.precision }} &middot; recall {{ m.recall }} &middot; F1 {{ m.f1_score }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px;">
+      <figure class="eda-figure">
+        <img src="{{ url_for('static', filename='eda/univariate_analysis.png') }}" alt="Univariate distributions of loan status, income, education, credit history, property area and loan amount">
+        <figcaption>Univariate analysis — individual feature distributions.</figcaption>
+      </figure>
+      <figure class="eda-figure">
+        <img src="{{ url_for('static', filename='eda/bivariate_analysis.png') }}" alt="Bivariate analysis of credit history, income, and property area against loan status">
+        <figcaption>Bivariate analysis — feature relationships with loan status.</figcaption>
+      </figure>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <figure class="eda-figure">
+        <img src="{{ url_for('static', filename='eda/multivariate_analysis.png') }}" alt="Correlation heatmap across all encoded features">
+        <figcaption>Multivariate analysis — correlation heatmap.</figcaption>
+      </figure>
+      <figure class="eda-figure">
+        <img src="{{ url_for('static', filename='eda/confusion_matrices.png') }}" alt="Confusion matrices for Decision Tree, Random Forest, KNN and XGBoost">
+        <figcaption>Confusion matrices for all four candidate models.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Data model</span>
+      <h2>Core entities</h2>
+      <p>The database structure organizing applicant information, loan requests, and prediction results.</p>
+    </div>
+    <div class="entity-grid">
+      <div class="entity-card">
+        <h4>User</h4>
+        <p>Credit officer or applicant account: user_id, name, email, role, created_at.</p>
+      </div>
+      <div class="entity-card">
+        <h4>Applicant_Profile</h4>
+        <p>Personal details linked to a loan request: gender, marital status, education, employment, dependents, property area.</p>
+      </div>
+      <div class="entity-card">
+        <h4>Credit_History</h4>
+        <p>One record per applicant, used directly as a prediction signal: credit_score, credit_history_status.</p>
+      </div>
+      <div class="entity-card">
+        <h4>Loan_Application</h4>
+        <p>Income, co-applicant income, loan amount, term, and application date for each submitted request.</p>
+      </div>
+      <div class="entity-card">
+        <h4>Model</h4>
+        <p>The trained artifact record: model_name, algorithm, training/testing accuracy, file_path.</p>
+      </div>
+      <div class="entity-card">
+        <h4>Prediction_Result</h4>
+        <p>One output per loan request: prediction_status, probability_score, prediction_time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Under the hood</span>
+      <h2>Technology stack</h2>
+    </div>
+    <div class="tech-row">
+      <span class="tech-chip">Python 3</span>
+      <span class="tech-chip">Flask</span>
+      <span class="tech-chip">Pandas / NumPy</span>
+      <span class="tech-chip">scikit-learn</span>
+      <span class="tech-chip">XGBoost</span>
+      <span class="tech-chip">imbalanced-learn (SMOTE)</span>
+      <span class="tech-chip">Matplotlib / Seaborn</span>
+      <span class="tech-chip">Jinja2</span>
+      <span class="tech-chip">Vanilla JS (fetch API)</span>
+      <span class="tech-chip">IBM Cloud-ready deployment</span>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

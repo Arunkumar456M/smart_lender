@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Ledger Book — Smart Lender{% endblock %}
+{% block content %}
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Prediction Result register</span>
+      <h2>Ledger Book</h2>
+      <p>Every file scored in this session, most recent first. This in-memory register mirrors the Prediction_Result entity in the system's data model.</p>
+    </div>
+
+    {% if predictions %}
+    <div class="ledger-table-wrap">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>File No.</th>
+            <th>Applicant</th>
+            <th>Verdict</th>
+            <th>Confidence</th>
+            <th>Model</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in predictions %}
+          <tr>
+            <td>{{ p.loan_id }}</td>
+            <td>{{ p.applicant_name }}</td>
+            <td><span class="pill {{ 'approve' if p.approved else 'decline' }}">{{ p.status_label }}</span></td>
+            <td>{{ p.confidence }}%</td>
+            <td>{{ p.model_used }}</td>
+            <td>{{ p.timestamp }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="ledger-table-wrap">
+      <div class="empty-state">
+        <h3>No files scored yet</h3>
+        <p>Submit an application from the home page to see it appear here.</p>
+        <div style="margin-top:20px;">
+          <a href="{{ url_for('home') }}" class="btn btn-primary">Open a new file</a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
