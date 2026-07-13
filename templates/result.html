@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Verdict — Smart Lender{% endblock %}
+{% block content %}
+<section>
+  <div class="wrap" style="max-width:640px;">
+    {% if error %}
+    <div class="error-banner">{{ error }}</div>
+    <a href="{{ url_for('home') }}" class="btn btn-ghost">Back to application</a>
+    {% else %}
+    <div class="ledger-card">
+      <div class="ledger-head">
+        <span class="file-no">FILE&nbsp;NO. {{ result.loan_id }}</span>
+        <span class="file-title">Underwriting Verdict</span>
+      </div>
+      <div class="ledger-form">
+        <div class="verdict-panel show">
+          <div class="verdict-row">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 150 150" width="150" height="150">
+                <circle class="gauge-track" cx="75" cy="75" r="62"></circle>
+                <circle class="gauge-fill" cx="75" cy="75" r="62"
+                        stroke="{{ '#1f6f4a' if result.approved else '#b6503f' }}"
+                        stroke-dasharray="389.6"
+                        stroke-dashoffset="{{ 389.6 - (389.6 * result.confidence / 100) }}"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="pct">{{ result.confidence }}%</span>
+                <span class="pct-label">Confidence</span>
+              </div>
+            </div>
+            <div>
+              <div class="stamp {{ 'approve' if result.approved else 'decline' }}">{{ result.status_label|upper }}</div>
+              <p class="stamp-sub">Applicant <strong>{{ result.applicant_name }}</strong> &middot; scored by <span class="mono">{{ result.model_used }}</span> &middot; {{ result.timestamp }}</p>
+              <div class="prob-bars">
+                <div class="prob-bar-row">
+                  <span>Approve</span>
+                  <div class="prob-bar-track"><div class="prob-bar-fill approve" style="width:{{ result.probability_approved }}%"></div></div>
+                  <span>{{ result.probability_approved }}%</span>
+                </div>
+                <div class="prob-bar-row">
+                  <span>Decline</span>
+                  <div class="prob-bar-track"><div class="prob-bar-fill decline" style="width:{{ result.probability_rejected }}%"></div></div>
+                  <span>{{ result.probability_rejected }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:24px; display:flex; gap:14px;">
+      <a href="{{ url_for('home') }}" class="btn btn-ghost">Submit another file</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary">View ledger book</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

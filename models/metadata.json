@@ -1,0 +1,56 @@
+{
+  "best_model_name": "XGBoost",
+  "results": {
+    "Decision Tree": {
+      "train_accuracy": 89.96,
+      "test_accuracy": 86.4,
+      "precision": 0.853,
+      "recall": 0.88,
+      "f1_score": 0.866,
+      "roc_auc": 0.919
+    },
+    "Random Forest": {
+      "train_accuracy": 88.96,
+      "test_accuracy": 86.8,
+      "precision": 0.883,
+      "recall": 0.848,
+      "f1_score": 0.865,
+      "roc_auc": 0.942
+    },
+    "KNN": {
+      "train_accuracy": 84.34,
+      "test_accuracy": 76.4,
+      "precision": 0.726,
+      "recall": 0.848,
+      "f1_score": 0.782,
+      "roc_auc": 0.87
+    },
+    "XGBoost": {
+      "train_accuracy": 99.8,
+      "test_accuracy": 85.2,
+      "precision": 0.828,
+      "recall": 0.888,
+      "f1_score": 0.857,
+      "roc_auc": 0.93
+    }
+  },
+  "feature_cols": [
+    "Gender",
+    "Married",
+    "Dependents",
+    "Education",
+    "Self_Employed",
+    "ApplicantIncome",
+    "CoapplicantIncome",
+    "LoanAmount",
+    "Loan_Amount_Term",
+    "Credit_History",
+    "Property_Area"
+  ],
+  "numeric_cols": [
+    "ApplicantIncome",
+    "CoapplicantIncome",
+    "LoanAmount",
+    "Loan_Amount_Term"
+  ]
+}

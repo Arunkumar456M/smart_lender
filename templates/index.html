@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Smart Lender — Underwrite loans in seconds{% endblock %}
+{% block content %}
+
+<section class="hero" id="ledger">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Live underwriting model &mdash; {{ metadata.best_model_name }}</span>
+      <h1>Every application, <em>underwritten</em> in seconds.</h1>
+      <p class="hero-lede">Smart Lender scores creditworthiness the moment an application lands — trained across four models and deployed on the one that generalizes best, so your credit desk spends time on judgment calls, not paperwork.</p>
+      <div class="hero-actions">
+        <a href="#ledger-form" class="btn btn-primary">Open a new file</a>
+        <a href="{{ url_for('about') }}" class="btn btn-ghost">See the model room</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><span class="num">{{ metadata.results[metadata.best_model_name].test_accuracy }}%</span><span class="label">Test accuracy</span></div>
+        <div class="stat"><span class="num">{{ metadata.results[metadata.best_model_name].train_accuracy }}%</span><span class="label">Train accuracy</span></div>
+        <div class="stat"><span class="num">4</span><span class="label">Models compared</span></div>
+        <div class="stat"><span class="num">11</span><span class="label">Signals scored</span></div>
+      </div>
+    </div>
+
+    <div class="ledger-card" id="ledger-form">
+      <div class="ledger-head">
+        <span class="file-no">FILE&nbsp;NO. NEW-APPLICATION</span>
+        <span class="file-title">Loan Application</span>
+      </div>
+      <form class="ledger-form" id="predictForm">
+        <div class="field-grid">
+          <div class="field full">
+            <label for="applicant_name">Applicant name</label>
+            <input type="text" id="applicant_name" name="applicant_name" placeholder="Jordan Reyes" required>
+          </div>
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="married">Marital status</label>
+            <select id="married" name="married">
+              <option value="Yes">Married</option>
+              <option value="No">Single</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dependents">Dependents</label>
+            <select id="dependents" name="dependents">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3+">3+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="education">Education</label>
+            <select id="education" name="education">
+              <option value="Graduate">Graduate</option>
+              <option value="Not Graduate">Not graduate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="self_employed">Employment</label>
+            <select id="self_employed" name="self_employed">
+              <option value="No">Salaried</option>
+              <option value="Yes">Self-employed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="property_area">Property area</label>
+            <select id="property_area" name="property_area">
+              <option value="Urban">Urban</option>
+              <option value="Semiurban">Semiurban</option>
+              <option value="Rural">Rural</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="applicant_income">Applicant income ($/mo)</label>
+            <input type="number" id="applicant_income" name="applicant_income" placeholder="5200" min="0" required>
+          </div>
+          <div class="field">
+            <label for="coapplicant_income">Co-applicant income ($/mo)</label>
+            <input type="number" id="coapplicant_income" name="coapplicant_income" placeholder="0" min="0">
+          </div>
+          <div class="field">
+            <label for="loan_amount">Loan amount (in $000s)</label>
+            <input type="number" id="loan_amount" name="loan_amount" placeholder="140" min="0" required>
+          </div>
+          <div class="field">
+            <label for="loan_term">Loan term (months)</label>
+            <select id="loan_term" name="loan_term">
+              <option value="360">360</option>
+              <option value="180">180</option>
+              <option value="120">120</option>
+              <option value="84">84</option>
+              <option value="60">60</option>
+              <option value="36">36</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="credit_history">Credit history</label>
+            <select id="credit_history" name="credit_history">
+              <option value="1">Meets guidelines</option>
+              <option value="0">Does not meet guidelines</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ledger-submit">
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Submit for underwriting</button>
+        </div>
+        <p class="consent-note">Demonstration model — no real credit data is stored or shared.</p>
+
+        <div class="verdict-panel" id="verdictPanel">
+          <div class="verdict-row">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 150 150" width="150" height="150">
+                <circle class="gauge-track" cx="75" cy="75" r="62"></circle>
+                <circle class="gauge-fill" id="gaugeFill" cx="75" cy="75" r="62"
+                        stroke-dasharray="389.6" stroke-dashoffset="389.6"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="pct" id="gaugePct">0%</span>
+                <span class="pct-label">Confidence</span>
+              </div>
+            </div>
+            <div>
+              <div class="stamp" id="stampEl">PENDING</div>
+              <p class="stamp-sub" id="stampSub"></p>
+              <div class="prob-bars">
+                <div class="prob-bar-row">
+                  <span>Approve</span>
+                  <div class="prob-bar-track"><div class="prob-bar-fill approve" id="barApprove" style="width:0%"></div></div>
+                  <span id="numApprove">0%</span>
+                </div>
+                <div class="prob-bar-row">
+                  <span>Decline</span>
+                  <div class="prob-bar-track"><div class="prob-bar-fill decline" id="barDecline" style="width:0%"></div></div>
+                  <span id="numDecline">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The underwriting pipeline</span>
+      <h2>Three steps from application to verdict</h2>
+      <p>The same pipeline that trained the model runs again, invisibly, every time a file is submitted.</p>
+    </div>
+    <div class="process-grid">
+      <div class="process-step">
+        <span class="step-no">01</span>
+        <h3>Submit the file</h3>
+        <p>Applicant details are captured — income, obligations, credit history, and property area — the same eleven signals the model was trained on.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-no">02</span>
+        <h3>The model scores it</h3>
+        <p>Inputs are encoded and scaled exactly as in training, then passed to the deployed XGBoost classifier for a probability of repayment.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-no">03</span>
+        <h3>The verdict is stamped</h3>
+        <p>An approve/decline decision is returned instantly with a confidence score, ready for a credit officer to confirm or override.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scenarios">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Case files</span>
+      <h2>How the desk uses it</h2>
+    </div>
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <span class="scenario-tag low">Fast-track</span>
+        <h3>Low-risk, salaried applicant</h3>
+        <p>Good credit history and stable income let the model approve with high confidence, so the officer fast-tracks the file without manual review.</p>
+      </div>
+      <div class="scenario-card">
+        <span class="scenario-tag high">Flagged</span>
+        <h3>Irregular self-employment income</h3>
+        <p>No credit history and irregular income trip the risk model, flagging the file for document verification before it proceeds.</p>
+      </div>
+      <div class="scenario-card">
+        <span class="scenario-tag low">Batch review</span>
+        <h3>High-volume analyst workflow</h3>
+        <p>An analyst batch-evaluates many applicants at once, leaning on the XGBoost model to hold accuracy while cutting evaluation time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The model room</span>
+      <h2>Four models trained, one deployed</h2>
+      <p>Every candidate is trained on the same balanced, scaled data and evaluated the same way — the desk uses whichever generalizes best.</p>
+    </div>
+    <div class="model-grid">
+      {% for name, m in metadata.results.items() %}
+      <div class="model-tile {% if name == metadata.best_model_name %}active{% endif %}">
+        <div class="m-name">{{ name }}</div>
+        <div class="m-badge">{% if name == metadata.best_model_name %}Deployed{% else %}Benchmarked{% endif %}</div>
+        <div class="m-acc">{{ m.test_accuracy }}%</div>
+        <div class="m-sub">test accuracy &middot; {{ m.train_accuracy }}% train</div>
+      </div>
+      {% endfor %}
+    </div>
+    <figure class="eda-figure">
+      <img src="{{ url_for('static', filename='eda/model_comparison.png') }}" alt="Bar chart comparing train and test accuracy across Decision Tree, Random Forest, KNN and XGBoost">
+      <figcaption>Train vs. test accuracy across all four candidate models.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>See the full architecture, dataset, and evaluation notes.</h2>
+      <a href="{{ url_for('about') }}" class="btn btn-primary">Visit the model room</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
